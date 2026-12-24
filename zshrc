@@ -80,5 +80,4 @@ if type "keychain" > /dev/null; then
     eval $(keychain -q --eval --noask id_ed25519);
 fi
 
-eval "$(~/.local/bin/mise activate zsh)"
 

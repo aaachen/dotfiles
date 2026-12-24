@@ -31,3 +31,6 @@ export w="$HOME/workspace"
 # https://github.com/keybase/keybase-issues/issues/2798
 export GPG_TTY=$(tty)
 
+# Models
+export HF_HUB_CACHE="/mnt/models/hf"
+# export OLLAMA_MODELS="/mnt/models"
