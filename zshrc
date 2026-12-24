@@ -59,7 +59,9 @@ done
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 # Set up mise for runtime management
-eval "$(mise activate zsh)"
+if command -v mise >/dev/null; then
+    eval "$(mise activate zsh)"
+fi
 # eval $(thefuck --alias)
 
 # nvm

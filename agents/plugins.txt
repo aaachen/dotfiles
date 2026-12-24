@@ -1,0 +1,4 @@
+# plugin@marketplace   marketplace source (GitHub repo, or - if built in)
+humanizer@humanizer                          blader/humanizer
+ui-ux-pro-max@ui-ux-pro-max-skill            nextlevelbuilder/ui-ux-pro-max-skill
+frontend-design@anthropic-plugin-directory   -

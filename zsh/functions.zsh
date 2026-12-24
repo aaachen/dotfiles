@@ -16,3 +16,7 @@ function rgvim {
     [[ ! -z "$choice" ]] && vim "+/"$@ $choice
 }
 
+# pull and re-link the public and private dotfiles
+function dotsync {
+    "$HOME/dotfiles/dotsync.sh"
+}

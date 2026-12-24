@@ -61,6 +61,9 @@ do
     link $FILE
 done
 
+# private dotfiles, skipped on machines without access
+./private.sh
+
 check_shell () {
   local current_shell=$(getent passwd $USER | cut -d: -f7)
   if [[ "$current_shell" != "/usr/bin/zsh" ]] && [[ "$current_shell" != "/bin/zsh" ]]; then

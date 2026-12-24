@@ -32,5 +32,7 @@ export w="$HOME/workspace"
 export GPG_TTY=$(tty)
 
 # Models
-export HF_HUB_CACHE="/mnt/models/hf"
+if [ -d /mnt/models ]; then
+    export HF_HUB_CACHE="/mnt/models/hf"
+fi
 # export OLLAMA_MODELS="/mnt/models"
