@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Commit and push dotfiles and dotfiles-private together.
-# Usage: ./save.sh [-y] "message"     (-y skips the question)
+# Usage: ./save.sh [-y] ["message"]     (-y skips the question, message defaults to "[chore] sync")
 # A plain `git commit` in dotfiles runs this too, see git-hooks/post-commit.
 set -euo pipefail
 
-yes='' hook='' msg=''
+yes='' hook='' msg='[chore] sync'
 for arg in "$@"; do
   case "$arg" in
     -y) yes=1 ;;
@@ -12,7 +12,6 @@ for arg in "$@"; do
     *) msg="$arg" ;;
   esac
 done
-[ -n "$msg" ] || { echo "Usage: ./save.sh [-y] \"message\""; exit 1; }
 
 # git points these at dotfiles while a hook runs, which would break the other repo
 unset $(git rev-parse --local-env-vars)
@@ -45,7 +44,7 @@ done
 
 if [ -z "$yes" ]; then
   if ! { : </dev/tty; } 2>/dev/null; then
-    echo "No terminal to ask in, so nothing was saved. Run: $public/save.sh -y \"message\""
+    echo "No terminal to ask in, so nothing was saved. Run: $public/save.sh -y"
     [ -n "$hook" ] && exit 0 || exit 1
   fi
   read -r -p "Save as \"$msg\"? [y/N] " answer </dev/tty
