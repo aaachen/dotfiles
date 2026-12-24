@@ -61,6 +61,9 @@ if [[ -z "$DOTFILES_PULLED" ]]; then
     DOTFILES_PULLED=1 exec ./install.sh "$@"
 fi
 
+# make a plain git commit here run save.sh (hooks aren't cloned with the repo)
+git config core.hooksPath git-hooks
+
 # install sub modules
 # let vim plug install the vim dependencies
 for FILE in */install.sh; do

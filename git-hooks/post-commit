@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# After a plain `git commit` here, offer to save dotfiles-private too and push both.
+[ -z "${DOTFILES_SAVING:-}" ] || exit 0
+# only for new commits, not amend or rebase
+case "$(git reflog -1 --format=%gs)" in "commit: "*) ;; *) exit 0 ;; esac
+exec "$(git rev-parse --show-toplevel)/save.sh" --hook "$(git log -1 --format=%s)"
