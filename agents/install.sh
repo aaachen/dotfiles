@@ -24,6 +24,15 @@ link () {  # link <source> <skills|rules>
 for s in "$src_dir"/skills/*/; do link "${s%/}" skills; done
 for r in "$src_dir"/rules/*.md; do link "$r" rules; done
 
+# Clear links to skills and rules that were renamed or deleted in this folder
+for l in "$claude_dir"/skills/* "$claude_dir"/rules/*; do
+  if [ -L "$l" ] && [ ! -e "$l" ]; then
+    case "$(readlink "$l")" in
+      "$src_dir"/*) rm "$l"; echo "removed dead link $l" ;;
+    esac
+  fi
+done
+
 # Skills that aren't in any repo yet ("synced" is managed by claude.ai)
 for s in "$claude_dir"/skills/*/; do
   s="${s%/}"

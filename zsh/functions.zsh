@@ -15,8 +15,3 @@ function rgvim {
     choice=$(rg -il $@ | fzf -0 -1 --ansi --preview "cat {}")
     [[ ! -z "$choice" ]] && vim "+/"$@ $choice
 }
-
-# pull and re-link the public and private dotfiles
-function dotsync {
-    "$HOME/dotfiles/dotsync.sh"
-}

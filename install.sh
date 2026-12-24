@@ -1,6 +1,10 @@
 #!/usr/bin/env zsh
 
-set -e 
+# Safe to re-run: on a new machine, or any time to pick up changes.
+# Usage: ./install.sh [--apps]
+
+set -e
+cd "${0:A:h}"
 
 FILES=(vim vimrc zshenv zshrc tmux.conf tmux.conf.local)
 
@@ -27,7 +31,7 @@ function link () {
     local linkname="$HOME/.$filename"
     # backup files that are not symlinks before (potentially?) overwriting them 
     # Special handling for zshrc: backup if it exists
-    if [[ $filename == "zshrc" ]] && [[ -e $linkname ]]; then
+    if [[ $filename == "zshrc" ]] && [[ -e $linkname ]] && [[ ! -L $linkname ]]; then
         local timestamp=$(date +%Y%m%d%H%M%S)
         mv "$linkname" "$linkname.backup.$timestamp"
         info "backed up existing $linkname to $linkname.backup.$timestamp"
@@ -41,17 +45,34 @@ function link () {
     success "created $linkname symlink"
 }
 
+# pull both repos, then restart in case this script changed
+PRIVATE="${PWD:h}/dotfiles-private"
+PRIVATE_REPO="git@github.com:aaachen/dotfiles-private.git"
+
+if [[ -z "$DOTFILES_PULLED" ]]; then
+    info "pulling dotfiles..."
+    git pull -q --ff-only || error "couldn't pull dotfiles, using the local copy"
+    if [[ -d "$PRIVATE" ]]; then
+        git -C "$PRIVATE" pull -q --ff-only || error "couldn't pull dotfiles-private, using the local copy"
+    elif ! GIT_SSH_COMMAND="ssh -o BatchMode=yes -o ConnectTimeout=10" git clone -q "$PRIVATE_REPO" "$PRIVATE" </dev/null; then
+        info "no access to dotfiles-private, skipping it"
+    fi
+    DOTFILES_PULLED=1 exec ./install.sh "$@"
+fi
+
 # install sub modules
 # let vim plug install the vim dependencies
-find . -mindepth 2 -maxdepth 2 -name 'install.sh' | while read FILE; do
+for FILE in */install.sh; do
     info "running $FILE..."
-    $FILE
+    ./$FILE
 done
 
-# manage apps
-if [[ -f "./manage_apps.py" ]]; then
+# manage apps, may ask for sudo
+if [[ "$1" == "--apps" ]]; then
     info "running manage_apps.py..."
     ./manage_apps.py
+else
+    info "skipped apps, use ./install.sh --apps to install them"
 fi
 
 # link
@@ -61,8 +82,11 @@ do
     link $FILE
 done
 
-# private dotfiles, skipped on machines without access
-./private.sh
+# private dotfiles
+if [[ -x "$PRIVATE/install.sh" ]]; then
+    info "running dotfiles-private/install.sh..."
+    DOTFILES="$PWD" "$PRIVATE/install.sh"
+fi
 
 check_shell () {
   local current_shell=$(getent passwd $USER | cut -d: -f7)
@@ -76,3 +100,15 @@ check_shell () {
 
 check_shell
 
+# say what still needs committing or pushing
+for REPO in "$PWD" "$PRIVATE"; do
+    [[ -d "$REPO/.git" ]] || continue
+    changes="$(git -C "$REPO" status --short)"
+    ahead="$(git -C "$REPO" rev-list --count '@{u}..HEAD' 2>/dev/null || echo '?')"
+    if [[ -z "$changes" && "$ahead" == 0 ]]; then
+        success "${REPO:t}: nothing to commit or push"
+    else
+        info "${REPO:t}: $ahead unpushed commit(s), uncommitted changes:"
+        print -r -- "${changes:-none}"
+    fi
+done
