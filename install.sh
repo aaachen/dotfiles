@@ -6,7 +6,8 @@
 set -e
 cd "${0:A:h}"
 
-FILES=(vim vimrc zshenv zshrc tmux.conf tmux.conf.local)
+# each one is linked to ~/.<name>
+FILES=(vim vim/vimrc zsh/zshenv zsh/zshrc tmux/tmux.conf.local)
 
 info () {
   printf "\r  [ \033[00;34m..\033[0m ] $@\n"
@@ -20,7 +21,7 @@ error () {
   printf "\r\033[2K  [\033[0;31mFAIL\033[0m] $@\n"
 }
 
-# link name: ~/.$1 to target: $1
+# link ~/.<name> to $1, e.g. ~/.zshrc to zsh/zshrc
 function link () {
     local filename=$1
     if [[ ! -e $filename ]]; then
@@ -28,10 +29,10 @@ function link () {
         exit 1
     fi
 
-    local linkname="$HOME/.$filename"
+    local linkname="$HOME/.${filename:t}"
     # backup files that are not symlinks before (potentially?) overwriting them 
     # Special handling for zshrc: backup if it exists
-    if [[ $filename == "zshrc" ]] && [[ -e $linkname ]] && [[ ! -L $linkname ]]; then
+    if [[ ${filename:t} == "zshrc" ]] && [[ -e $linkname ]] && [[ ! -L $linkname ]]; then
         local timestamp=$(date +%Y%m%d%H%M%S)
         mv "$linkname" "$linkname.backup.$timestamp"
         info "backed up existing $linkname to $linkname.backup.$timestamp"

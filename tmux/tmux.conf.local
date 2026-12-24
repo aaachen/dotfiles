@@ -1,0 +1,9 @@
+# Loads the Oh my tmux! defaults, then my changes on top.
+# Every option is listed in ~/.tmux/.tmux.conf.local
+source-file ~/.tmux/.tmux.conf.local
+
+# split panes with v and s instead of % and "
+bind v split-window -h
+bind s split-window -v
+unbind '"'
+unbind %
