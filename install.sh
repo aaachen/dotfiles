@@ -93,8 +93,13 @@ if [[ -x "$PRIVATE/install.sh" ]]; then
 fi
 
 check_shell () {
-  local current_shell=$(getent passwd $USER | cut -d: -f7)
-  if [[ "$current_shell" != "/usr/bin/zsh" ]] && [[ "$current_shell" != "/bin/zsh" ]]; then
+  local current_shell
+  if [[ "$(uname)" == "Darwin" ]]; then # macOS has no getent
+    current_shell=$(dscl . -read "/Users/$USER" UserShell | awk '{print $2}')
+  else
+    current_shell=$(getent passwd "$USER" | cut -d: -f7)
+  fi
+  if [[ "$current_shell" != */zsh ]]; then
     info "Default shell is $current_shell, not zsh. You can change it with:"
     info "  chsh -s $(which zsh)"
   else
